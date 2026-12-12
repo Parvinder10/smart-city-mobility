@@ -2,11 +2,8 @@ FROM bitnamilegacy/spark:3.4.1
 
 USER root
 
-# Install dependencies (curl to download driver, python dependencies)
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
-
-# Download PostgreSQL JDBC driver
-RUN curl -o /opt/bitnami/spark/jars/postgresql-42.6.0.jar https://jdbc.postgresql.org/download/postgresql-42.6.0.jar
+# Download PostgreSQL JDBC driver using built-in python3 (avoids EOL Debian bullseye apt-get)
+RUN python3 -c "import urllib.request; urllib.request.urlretrieve('https://jdbc.postgresql.org/download/postgresql-42.6.0.jar', '/opt/bitnami/spark/jars/postgresql-42.6.0.jar')"
 
 # Copy requirements and install
 COPY spark/requirements.txt /tmp/requirements.txt
